@@ -1,7 +1,15 @@
 import nextConfig, { createContentSecurityPolicy } from "@/../next.config";
 
 describe("Next.js security headers", () => {
-  it("sets security headers on every route", async () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  afterEach(() => {
+    process.env.NODE_ENV = originalNodeEnv;
+  });
+
+  it("sets security headers on every route in production", async () => {
+    process.env.NODE_ENV = "production";
+
     const headerRules = await nextConfig.headers?.();
     const globalRule = headerRules?.find((rule) => rule.source === "/:path*");
     const headers = new Map(
@@ -21,6 +29,12 @@ describe("Next.js security headers", () => {
       "strict-origin-when-cross-origin",
     );
     expect(headers.get("Permissions-Policy")).toContain("camera=()");
+  });
+
+  it("skips custom security headers in development", async () => {
+    process.env.NODE_ENV = "development";
+
+    await expect(nextConfig.headers?.()).resolves.toEqual([]);
   });
 
   it("allows eval only in development for React debugging", () => {
