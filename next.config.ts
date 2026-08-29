@@ -7,7 +7,7 @@ export function createContentSecurityPolicy(
 
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${devScriptPolicy}`,
+    `script-src 'self'${devScriptPolicy}`,
     "style-src 'self'",
     "img-src 'self' data: https:",
     "font-src 'self' data:",
@@ -26,6 +26,10 @@ function createProductionSecurityHeaders() {
         {
           key: "Content-Security-Policy",
           value: createContentSecurityPolicy(false),
+        },
+        {
+          key: "Cross-Origin-Opener-Policy",
+          value: "same-origin",
         },
         {
           key: "X-Content-Type-Options",
@@ -51,6 +55,9 @@ function createProductionSecurityHeaders() {
 const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "recharts", "date-fns"],
+  },
   async headers() {
     if (process.env.NODE_ENV !== "production") {
       return [];
